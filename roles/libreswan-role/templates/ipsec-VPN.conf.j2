@@ -1,0 +1,32 @@
+conn h2h
+    # endpoints
+    left=%defaultroute
+    leftid=@srv1.example.com
+    right={{client_public_ip}}
+    rightid=@cli1.example.com
+
+    # host-to-host in TUNNEL mode (encrypt all IP from host A <-> host B)
+    type=tunnel
+    leftsubnet=0.0.0.0/0
+    rightsubnet={{client_private_ip}}/32
+
+    # IKE/ESP + auth
+    ikev2=insist
+    authby=rsasig
+    ike=aes256-sha2_256;modp2048
+    esp=aes256-sha2_256
+    pfs=yes
+
+    # Liveness / rekey
+    dpddelay=30s
+    dpdtimeout=120s
+    dpdaction=restart
+    rekey=yes
+    fragmentation=yes
+
+    # paste *this host's* public key as 'leftrsasigkey', and the peer's as 'rightrsasigkey'
+    leftrsasigkey=
+    rightrsasigkey={{client_libreswan_pkey}}
+
+    # start preference
+    auto=add

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone target="DROP">
+  <short>vpn-zone</short>
+  <description>vpn-zone</description>
+  <rule family="ipv4">
+    <source address="{{client_public_ip}}"/>
+    <service name="httpd"/>
+    <accept/>
+  </rule>
+  <rule family="ipv4">
+    <source address="{{client_public_ip}}"/>
+    <service name="libreswan"/>
+    <accept/>
+  </rule>
+  <rule family="ipv4">
+    <source address="{{client_public_ip}}"/>
+    <service name="httpd"/>
+    <accept/>
+  </rule>
+  <masquerade/>
+  <forward/>
+</zone>

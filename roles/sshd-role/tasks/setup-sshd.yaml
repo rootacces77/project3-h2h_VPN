@@ -1,0 +1,9 @@
+- name: Setup sshd config
+  ansible.builtin.template:
+    src: sshd_config.conf.j2
+    dest: /etc/ssh/sshd_config.d/sshd_config.conf
+    mode: '0644'
+    owner: root
+    group: root
+
+

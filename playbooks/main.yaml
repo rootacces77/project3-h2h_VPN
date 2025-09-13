@@ -1,0 +1,35 @@
+- name: Main file
+  hosts: all
+  become: true
+  vars_files:
+    - vars/main.yaml
+  roles:
+    - add-user-role
+    - general-settings-role
+    - sshd-role
+    - firewall-role
+    - libreswan-role
+    - sysctl-role
+  tasks:
+    - name: container-role
+      ansible.builtin.import_role:
+        name: container-role
+        tasks_from: main.yml
+      become_user: "{{container_user}}"
+
+    - name: selinux-role
+      ansible.builtin.include_role:
+        name: selinux-role
+        tasks_from: main.yml
+    - name: Restart Firewall
+      ansible.builtin.include_role:
+        name: firewall-role
+        tasks_from: restart-firewall.yaml
+
+    - name: Restart Sshd
+      ansible.builtin.include_role:
+        name: sshd-role
+        tasks_from: restart-sshd.yaml
+  
+    - name: Reboot
+      ansible.builtin.command: 'sudo reboot'

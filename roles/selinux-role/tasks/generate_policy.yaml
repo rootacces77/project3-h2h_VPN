@@ -1,0 +1,21 @@
+- name: Install requirements
+  ansible.builtin.dnf:
+    name: container-tools
+    state: present
+
+- name: Generate selinux.sh
+  ansible.builtin.template:
+    src: selinux.sh.j2
+    dest: /tmp/selinux.sh
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: Run selinux.sh
+  ansible.builtin.shell: bash /tmp/selinux.sh
+
+- name: Remove selinux.sh
+  ansible.builtin.file:
+    path: /tmp/selinux.sh
+    state: absent
+

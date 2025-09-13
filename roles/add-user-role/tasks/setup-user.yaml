@@ -1,0 +1,35 @@
+- name: Create Container user
+  ansible.builtin.user:
+    name: "{{container_user}}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+    expires: -1
+    seuser: 'staff_u'
+
+- name: Enable Linger
+  ansible.builtin.command: 'sudo loginctl enable-linger {{container_user}}'
+
+- name: Create User
+  ansible.builtin.user:
+    name: "{{sshd_user}}"
+    create_home: true
+    expires: -1
+    groups: wheel
+    shell: /bin/bash
+    state: present
+
+- name: Add user to sudo
+  ansible.builtin.copy:
+    dest: '/etc/sudoers.d/ansible-user'
+    content: "{{sshd_user}} ALL=(ALL) NOPASSWD: ALL"
+    mode: '0644'
+    owner: root
+    group: root
+
+- name: Add ssh key
+  ansible.posix.authorized_key:
+    user: "{{sshd_user}}"
+    key: "{{sshd_user_pkey}}"
+    manage_dir: true
+    state: present 

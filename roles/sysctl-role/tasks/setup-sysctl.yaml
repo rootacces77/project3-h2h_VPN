@@ -1,0 +1,7 @@
+- name: Create sysctl config
+  ansible.builtin.template:
+    src: vpn-server.conf.j2
+    dest: /etc/sysctl.d/vpn-server.conf
+    owner: root
+    group: root
+    mode: 0644

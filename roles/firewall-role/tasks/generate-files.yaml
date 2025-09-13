@@ -1,0 +1,44 @@
+- name: Install firewalld
+  ansible.builtin.dnf:
+    name: firewalld
+    state: present
+
+- name: Start and enable Firewalld
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Generate HTTPD service
+  ansible.builtin.template:
+    src: httpd.xml.j2
+    dest: /etc/firewalld/services/httpd.xml
+    owner: root
+    group: root
+    mode: '0644'
+
+
+- name: Create Libreswan service file
+  ansible.builtin.template:
+    src: libreswan.xml.j2
+    dest: '/etc/firewalld/services/libreswan.xml'
+    mode: '0644'
+    owner: root
+    group: root
+
+- name: Create sshd service file
+  ansible.builtin.template:
+    src: sshd.xml.j2
+    dest: '/etc/firewalld/services/sshd.xml'
+    mode: '0644'
+    owner: root
+    group: root
+
+
+- name: Generate Zone
+  ansible.builtin.template:
+    src: vpn-zone.xml.j2
+    dest: /etc/firewalld/zones/vpn-zone.xml
+    owner: root
+    group: root
+    mode: '0644'

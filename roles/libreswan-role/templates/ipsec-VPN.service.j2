@@ -1,0 +1,12 @@
+[Unit]
+Description=Add Libreswan h2h connection
+After=ipsec.service
+Requires=ipsec.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ipsec auto --add h2h
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

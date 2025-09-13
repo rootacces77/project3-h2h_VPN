@@ -1,0 +1,61 @@
+- name: Install Libreswan
+  ansible.builtin.dnf:
+    name: libreswan
+    state: present
+
+- name: Create client dir
+  ansible.builtin.file:
+    state: directory
+    path: /client-dir
+    owner: "{{container_user}}"
+    group: "{{container_user}}"
+    mode: '0755'
+
+- name: Generate Config Template
+  ansible.builtin.template:
+    src: ipsec-VPN.conf.j2
+    dest: /etc/ipsec.d/ipsec-VPN.conf
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Generate Config Template
+  ansible.builtin.template:
+    src: ipsec-VPN.client.conf.j2
+    dest: /client-dir/ipsec-VPN.conf
+    owner: "{{container_user}}"
+    group: "{{container_user}}"
+    mode: '0644'
+
+
+- name: Generate Systemd Template
+  ansible.builtin.template:
+    src: ipsec-VPN.service.j2
+    dest: /etc/systemd/system/ipsec-VPN.service
+    owner: root
+    group: root
+    mode: '0644'
+
+
+- name: Copy shell script
+  ansible.builtin.copy:
+    src: ipsec.sh
+    dest: /root/
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create and Edit Server public key
+  ansible.builtin.shell: " sudo ~/ipsec.sh"
+
+- name: Start ipsec.service
+  ansible.builtin.service:
+    name: ipsec
+    state: started
+    enabled: true
+
+- name: Start ipsec-VPN.service
+  ansible.builtin.service:
+    name: ipsec-VPN
+    state: started
+    enabled: true
